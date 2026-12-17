@@ -1,0 +1,22 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}Delete task | Task Manager{% endblock %}
+
+{% block content %}
+<section class="content-card delete-page">
+    <div class="delete-icon" aria-hidden="true">⌫</div>
+    <p class="eyebrow">Confirm deletion</p>
+    <h1>Delete task?</h1>
+    <p>“<strong>{{ object.title }}</strong>” will be removed from the task board.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button class="button button-danger button-delete" type="submit">
+                <span class="button-icon" aria-hidden="true">⌫</span>
+                <span>Delete task</span>
+            </button>
+            <a class="button button-ghost" href="{% url 'tasks:list' %}">Keep task</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

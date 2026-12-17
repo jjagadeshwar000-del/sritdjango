@@ -1,0 +1,24 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}{% if object %}Edit task{% else %}Add task{% endif %} | Task Manager{% endblock %}
+
+{% block content %}
+<section class="content-card form-page">
+    <a class="back-link" href="{% url 'tasks:list' %}">← Return to task board</a>
+    <p class="eyebrow">{% if object %}Task details{% else %}New task{% endif %}</p>
+    <h1>{% if object %}Edit task{% else %}Create task{% endif %}</h1>
+    <p class="subtitle">Define your objective, priority, and deadline.</p>
+
+    <form class="task-form" method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="form-actions">
+            <button class="button button-accent {% if object %}button-update{% else %}button-create{% endif %}" type="submit">
+                <span class="button-icon" aria-hidden="true">{% if object %}✓{% else %}＋{% endif %}</span>
+                <span>{% if object %}Update task{% else %}Create task{% endif %}</span>
+            </button>
+            <a class="button button-ghost" href="{% url 'tasks:list' %}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

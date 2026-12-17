@@ -1,0 +1,37 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}Categories | Task Manager{% endblock %}
+
+{% block content %}
+<section class="content-card">
+    <p class="eyebrow">Organization</p>
+    <h1>Categories</h1>
+    <p class="subtitle">Create categories and group your tasks.</p>
+
+    {% if messages %}
+    {% for message in messages %}
+    <p class="category-message">{{ message }}</p>
+    {% endfor %}
+    {% endif %}
+
+    <form class="task-form" method="post">
+        {% csrf_token %}
+        <p>
+            <label for="category-name">Category name</label>
+            <input id="category-name" name="name" type="text" maxlength="100" required>
+        </p>
+        <button class="button button-accent" type="submit">Add category</button>
+    </form>
+
+    <div class="category-grid">
+        {% for category in categories %}
+        <a class="category-card" href="{% url 'categories:detail' category.id %}">
+            <strong>{{ category.name }}</strong>
+            <span>{{ category.task_count }} task{{ category.task_count|pluralize }}</span>
+        </a>
+        {% empty %}
+        <p class="subtitle">No categories yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}{{ category.name }} | Categories{% endblock %}
+
+{% block content %}
+<section class="content-card">
+    <a class="back-link" href="{% url 'categories:list' %}">← All categories</a>
+    <p class="eyebrow">Category</p>
+    <h1>{{ category.name }}</h1>
+    <p class="subtitle">{{ total_count }} task{{ total_count|pluralize }} · {{ completed_count }} completed</p>
+
+    <div class="task-list">
+        {% for task in tasks %}
+        <article class="task-card{% if task.completed %} completed{% endif %}">
+            <div class="task-content">
+                <div class="task-title-row">
+                    <h2>{{ task.title }}</h2>
+                    <span class="priority priority-{{ task.priority }}">{{ task.get_priority_display }} priority</span>
+                </div>
+                {% if task.description %}<p class="description">{{ task.description }}</p>{% endif %}
+            </div>
+        </article>
+        {% empty %}
+        <p class="subtitle">No tasks in this category.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

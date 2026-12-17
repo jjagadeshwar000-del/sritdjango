@@ -1,0 +1,89 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}Task Board | Task Manager{% endblock %}
+
+{% block content %}
+<header class="topbar">
+    <div>
+        <p class="eyebrow">Personal workspace</p>
+        <h1>Task board</h1>
+        <p class="subtitle">Organize your tasks and track your progress.</p>
+    </div>
+    <a class="button button-accent button-create" href="{% url 'tasks:add' %}">
+        <span class="button-icon" aria-hidden="true">＋</span>
+        <span>New task</span>
+    </a>
+</header>
+
+<section class="metrics" aria-label="Task summary">
+    <article>
+        <span class="metric-label">Total tasks</span>
+        <strong>{{ total_count }}</strong>
+        <small>In your workspace</small>
+    </article>
+    <article>
+        <span class="metric-label">Active tasks</span>
+        <strong>{{ active_count }}</strong>
+        <small>Ready for action</small>
+    </article>
+    <article>
+        <span class="metric-label">Completed</span>
+        <strong>{{ completed_count }}</strong>
+        <small>Great work</small>
+    </article>
+</section>
+
+<section class="task-section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">Task list</p>
+            <h2>Current tasks</h2>
+        </div>
+        <span class="task-count">{{ tasks|length }} task{{ tasks|length|pluralize }}</span>
+    </div>
+    <div class="task-list" aria-label="Task list">
+    {% for task in tasks %}
+    <article class="task-card{% if task.completed %} completed{% endif %}" style="--delay: {{ forloop.counter0 }};">
+        <form method="post" action="{% url 'tasks:toggle' task.pk %}" class="complete-form">
+            {% csrf_token %}
+            <button class="check-button" type="submit" aria-label="{% if task.completed %}Mark {{ task.title }} active{% else %}Complete {{ task.title }}{% endif %}">
+                <span aria-hidden="true">✓</span>
+            </button>
+        </form>
+        <div class="task-content">
+            <div class="task-title-row">
+                <h2>{{ task.title }}</h2>
+                {% if task.category %}
+                <span class="priority" style="background:#eeeafd;color:#6552b5;">{{ task.category.name }}</span>
+                {% endif %}
+                <span class="priority priority-{{ task.priority }}">{{ task.get_priority_display }} priority</span>
+            </div>
+            {% if task.description %}
+            <p class="description">{{ task.description|linebreaksbr }}</p>
+            {% endif %}
+            <div class="task-meta">
+                {% if task.due_date %}
+                <span><b>Due</b> {{ task.due_date|date:"M j" }}</span>
+                {% endif %}
+                <span><b>Updated</b> {{ task.updated_at|timesince }} ago</span>
+            </div>
+        </div>
+        <div class="task-actions">
+            <a class="icon-action edit-button" href="{% url 'tasks:edit' task.pk %}" title="Edit task" aria-label="Edit {{ task.title }}">✎</a>
+            <a class="icon-action delete-button" href="{% url 'tasks:delete' task.pk %}" title="Delete task" aria-label="Delete {{ task.title }}">⌫</a>
+        </div>
+    </article>
+    {% empty %}
+    <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">＋</div>
+        <h2>No tasks yet</h2>
+        <p>Create your first task to get started.</p>
+        <a class="button button-accent button-create" href="{% url 'tasks:add' %}">
+            <span class="button-icon" aria-hidden="true">＋</span>
+            <span>Create task</span>
+        </a>
+    </div>
+    {% endfor %}
+    </div>
+</section>
+{% endblock %}
